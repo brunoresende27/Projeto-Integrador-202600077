@@ -7,13 +7,9 @@
     </head>
     <body>
         <h3>Cadastro</h3>
-        {% with mensagens = get_flashed_messages() %}
-            {% if mensagens %}
-                {% for mensagem in mensagens %}
+        
                     <p> Informe seu e-mail e senha para acesso </p>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+           
 
         <form action="{{ url_for('cadastro') }}" method="POST">
             <input
