@@ -12,15 +12,13 @@ load_dotenv()
 
 app = flask.Flask(__name__)
 
-app.secret_key = "76073305bdf6f008cfe57b29c39b3b5ad3e1a88cecdaabc27d8d703d2b3a922b"
-
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
 
 def conectar():
     return psycopg2.connect(
         os.getenv("DATABASE_URL"),
         sslmode="require"
     )
-
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
@@ -135,14 +133,16 @@ def conversa():
         if request.method == "POST" and request.form.get("chat") is not None:
             texto_usuario = request.form.get("chat", "").strip()
 
-            if texto_usuario and not id_conversa:
-                cursor.execute("""INSERT INTO conversa (id_usu, descricao) VALUES (%s, %s) RETURNING id_conversa""", (id_usuario, "Nova conversa"))
+            if texto_usuario:
+                if not id_conversa:
+                    cursor.execute("""INSERT INTO conversa (id_usu, descricao) VALUES (%s, %s) RETURNING id_conversa""", (id_usuario, "Nova conversa"))
 
-                id_conversa = cursor.fetchone()[0]
+                    id_conversa = cursor.fetchone()[0]
 
-                session["conversa_ativa"] = id_conversa
-                session.pop("nova_conversa", None)
+                    session["conversa_ativa"] = id_conversa
+                    session.pop("nova_conversa", None)
 
+                cursor.execute("""SELECT proprietario, mensagens FROM mensagem WHERE id_conversa = %s ORDER BY id_msg ASC""",(id_conversa,))
                 historico = [
                     types.Content(
                         role="user" if autor == "usuario" else "model",
@@ -179,6 +179,8 @@ def conversa():
 
                 conn.commit()
 
+                session["animar_resposta"] = True
+
                 return redirect(url_for("conversa"))
 
         cursor.execute("""SELECT proprietario, mensagens FROM mensagem WHERE id_conversa = %s ORDER BY id_msg ASC""", (id_conversa,))
@@ -186,13 +188,18 @@ def conversa():
         mensagens = cursor.fetchall()
 
         conversas = listar_conversas(cursor, id_usuario)
+        cursor.execute("SELECT email_usu, data_criacao FROM loggin WHERE id_usu = %s",(id_usuario,))
+        dados_conta = cursor.fetchone()
 
         return render_template(
             "index.html",
             apresentar=msg_inicial,
             mensagens=mensagens,
             conversas=conversas,
-            conversa_ativa=id_conversa
+            conversa_ativa=id_conversa,
+            animar=session.pop("animar_resposta", False),
+            conta_email=dados_conta[0] if dados_conta else session.get("email"),
+            conta_criacao=dados_conta[1] if dados_conta else None
         )
 
     except Exception:
@@ -200,9 +207,10 @@ def conversa():
 
         if conn is not None:
             conn.rollback()
-
-        flash("Ocorreu um erro ao carregar ou enviar a mensagem.")
-        return redirect(url_for("conversa"))
+        if request.method == "POST":
+            flash("Ocorreu um erro ao carregar ou enviar a mensagem.")
+            return redirect(url_for("conversa"))
+        return "Erro ao carregar o chat. Veja o terminal para detalhes.", 500
 
     finally:
         if cursor is not None:
@@ -263,6 +271,9 @@ def cadastro():
 @app.route("/login", methods=["GET", "POST"])
 
 def login():
+    if "id_usu" in session:
+        flash("Você já está logado. Saia da conta para entrar em outra.", "info")
+        return redirect(url_for("conversa"))
     if request.method == "GET":
         return render_template("login.html")
 
@@ -279,8 +290,9 @@ def login():
         usuario = cursor.fetchone()
 
         if usuario:
-            session["id_usu"] = usuario [0]
-            session["email"] = usuario [1]
+            session.clear()
+            session["id_usu"] = usuario[0]
+            session["email"] = usuario[1]
 
             flash("Login realizado com sucesso! Bem-vindo ao Talos.", "success")
 
@@ -307,5 +319,61 @@ def logout():
     session.clear()
     flash("Você saiu da sua conta.")
     return redirect(url_for("login"))
+
+@app.route("/alterar_senha", methods=["POST"])
+def alterar_senha():
+    if "id_usu" not in session:
+        return redirect(url_for("login"))
+
+    senha_atual = request.form.get("senha_atual", "")
+    senha_nova = request.form.get("senha_nova", "")
+    senha_confirmar = request.form.get("senha_confirmar", "")
+
+    if not senha_atual or not senha_nova or not senha_confirmar:
+        flash("Preencha todos os campos.", "error")
+        return redirect(url_for("conversa"))
+    if len(senha_nova) < 8:
+        flash("A nova senha deve conter no mínimo 8 caracteres.", "error")
+        return redirect(url_for("conversa"))
+    if senha_nova != senha_confirmar:
+        flash("A confirmação não é igual à nova senha.", "error")
+        return redirect(url_for("conversa"))
+    if senha_nova == senha_atual:
+        flash("A nova senha deve ser diferente da atual.", "error")
+        return redirect(url_for("conversa"))
+
+    conn = None
+    cursor = None
+
+    try:
+        conn = conectar()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT senha_usu FROM loggin WHERE id_usu = %s",(session["id_usu"],))
+        resultado = cursor.fetchone()
+
+        if not resultado or resultado[0] != senha_atual:
+            flash("Senha atual incorreta.", "error")
+            return redirect(url_for("conversa"))
+
+        cursor.execute("UPDATE loggin SET senha_usu = %s WHERE id_usu = %s",(senha_nova, session["id_usu"]))
+
+        conn.commit()
+
+        flash("Senha alterada com sucesso!", "success")
+
+    except Exception as erro:
+        app.logger.exception("Falha ao alterar a senha")
+        if conn is not None:
+            conn.rollback()
+        flash("Erro ao alterar a senha", "error")
+
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conn is not None:
+            conn.close()
+    return render_template("index.html")
 
 app.run(debug=True)
