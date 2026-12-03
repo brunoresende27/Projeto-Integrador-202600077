@@ -75,7 +75,6 @@
                     {% if proprietario == "usuario" %}
                     <div class="message-row user">
                         <div class="message-bubble">
-                            <h2>Usuario:</h2>
                             {{ msg }}
                         </div>
                     </div>
@@ -89,7 +88,7 @@
                     {% endif %}
                 {% endfor %}
             </div>
-        <form method="POST" action="{{ url_for('conversa') }}">
+        <form method="POST" action="{{ url_for('conversa') }}" novalidate>
             <input type="hidden" name="id_conversa" value="{{ conversa_ativa }}">
             <div class="chat">
                 <textarea name="chat" placeholder="Escreva sua mensagem aqui." rows="1" required></textarea>
@@ -99,6 +98,62 @@
             </div>
         </form>
         </main>
+        <div class="contentcontainer" id="painelConteudos">
+            <button
+                class="botao-recolher-painel"
+                id="botaoPainel"
+                type="button"
+                aria-expanded="true"
+                aria-label="Recolher menu">
+                <
+            </button>
+
+            <nav class="menu-conteudos" aria-label="Material de apoio">
+                <h3>Conteúdos</h3>
+
+                <details class="grupo" open>
+                    <summary>Fundamentos</summary>
+                    <button class="menu-item ativo" type="button" data-alvo="conteudo-intro">O que é cibersegurança</button>
+                </details>
+
+                <details class="grupo">
+                    <summary>Ameaças</summary>
+                    <button class="menu-item" type="button" data-alvo="conteudo-phishing">Phishing</button>
+                    <button class="menu-item" type="button" data-alvo="conteudo-malware">Malware</button>
+                </details>
+
+                <details class="grupo">
+                    <summary>Defesa</summary>
+                    <button class="menu-item" type="button" data-alvo="conteudo-senhas">Senhas seguras</button>
+                    <button class="menu-item" type="button" data-alvo="conteudo-redes">Segurança de redes</button>
+                </details>
+            </nav>
+
+            <section class="content">
+                <article class="conteudo" id="conteudo-intro">
+                    <h2>O que é cibersegurança</h2>
+                    <p>conteudo</p>
+                </article>
+
+                <article class="conteudo" id="conteudo-phishing" hidden>
+                    <h2>Phishing</h2>
+                </article>
+
+                <article class="conteudo" id="conteudo-malware" hidden>
+                    <h2>Malware</h2>
+                </article>
+
+                <article class="conteudo" id="conteudo-senhas" hidden>
+                    <h2>Senhas seguras</h2>
+                </article>
+
+                <article class="conteudo" id="conteudo-redes" hidden>
+                    <h2>Segurança de redes</h2>
+                </article>
+            </section>
+        </div>
+
+
         <div class="fundo-modal" id="fundoModal" hidden>
             <section class="modal-historico" role="dialog" aria-modal="true"
                     aria-labelledby="tituloHistorico">
@@ -108,7 +163,7 @@
                 <h2 id="tituloHistorico">Seus chats</h2>
 
                 {% for id_conversa, descricao in conversas %}
-                    <form action="{{ url_for('conversa') }}" method="POST">
+                    <form action="{{ url_for('conversa') }}" method="POST" novalidate>
                         <input type="hidden" name="id_conversa" value="{{ id_conversa }}">
                         <button type="submit">
                             {{ descricao or 'Nova conversa' }}
@@ -228,6 +283,12 @@
                 if (envioLiberado) {
                     return;
                 }
+
+                if (!campoChat.value.trim()) {
+                    event.preventDefault();
+                    return;
+                }
+
 
                 event.preventDefault();
 
@@ -424,6 +485,55 @@
                     }
                 });
             })();
+        </script>
+        <script>
+            (function () {
+                const botoes = document.querySelectorAll(".menu-item");
+                const artigos = document.querySelectorAll(".conteudo");
+                const painel = document.querySelector(".content");
+
+                botoes.forEach((botao) => {
+                    botao.addEventListener("click", () => {
+                        botoes.forEach((b) => b.classList.toggle("ativo", b === botao));
+                        artigos.forEach((a) => { a.hidden = a.id !== botao.dataset.alvo; });
+                        painel.scrollTop = 0;
+                    });
+                });
+            })();
+        </script>
+        <script>
+            (function () {
+                const botoes = document.querySelectorAll(".menu-item");
+                const artigos = document.querySelectorAll(".conteudo");
+                const painel = document.querySelector(".content");
+
+                botoes.forEach((botao) => {
+                    botao.addEventListener("click", () => {
+                        botoes.forEach((b) => b.classList.toggle("ativo", b === botao));
+                        artigos.forEach((a) => { a.hidden = a.id !== botao.dataset.alvo; });
+                        painel.scrollTop = 0;
+                    });
+                });
+            })();
+        </script>
+        <script>
+            const painel = document.getElementById("painelConteudos");
+            const botao = document.getElementById("botaoPainel");
+
+            botao.addEventListener("click", () => {
+
+                const recolhido = painel.classList.toggle("recolhido");
+
+                botao.textContent = recolhido ? "›" : "‹";
+
+                botao.setAttribute("aria-expanded", String(!recolhido));
+
+                botao.setAttribute(
+                    "aria-label",
+                    recolhido ? "Expandir menu" : "Recolher menu"
+                );
+
+            });
         </script>
     </body>
 </html>

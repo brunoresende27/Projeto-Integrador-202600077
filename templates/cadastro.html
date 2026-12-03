@@ -7,7 +7,6 @@
         <link rel="stylesheet" href="../static/css/cadastro.css">
     </head>
     <body>
-        <h3>Cadastro</h3>
         {% with mensagens = get_flashed_messages() %}
             {% if mensagens %}
                 {% for mensagem in mensagens %}
@@ -16,7 +15,7 @@
             {% endif %}
         {% endwith %}
 
-        <form action="{{ url_for('cadastro') }}" method="POST">
+        <form action="{{ url_for('cadastro') }}" method="POST" novalidate>
             <input
                 type="email"
                 id="email"
