@@ -18,16 +18,16 @@ body {
 
 
 h3 {
-    color: rgb(250, 94, 4);
+    color: rgb(99, 86, 79);
     font-size: 30px;
-    margin-bottom: 20px;
+    margin-bottom: 30px;    
     text-align: center;
 }
 
 
 
 p {
-    color:  rgb(250, 94, 4);
+    color:  rgb(235, 177, 143);
     font-weight: bold;
     text-align: center;
 }
@@ -81,10 +81,14 @@ input[type="password"]:focus {
     cursor: pointer;
 
     transition: background-color 0.3s;
+    white-space: norap;
 }
+
+
 
 .enviarcadastro:hover {
     background-color: #a0b1bd;
+    transform: translateY (-2px);
 }
 
 
@@ -92,7 +96,7 @@ input[type="password"]:focus {
 .voltar {
     margin-top: 15px;
 
-    background-color: #e70b1d;
+    background-color: #f15f6b;
     color: #0be0b2;
 
     border: none;

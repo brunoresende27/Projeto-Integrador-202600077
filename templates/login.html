@@ -3,19 +3,15 @@
     <head>
         <meta charset="UTF-8">
         <title>ChatBot</title>
-        <link rel="stylesheet" href="../static/css/style.css">
+        <link rel="stylesheet" href="../static/css/login.css">
     </head>
     <body>
-        <h2>login</h2>
-        {% with mensagens = get_flashed_messages(with_categories=true) %}
-            {% if mensagens %}
-                {% for categoria, mensagem in mensagens %}
-                    <p class="{{ categoria }}">{{ mensagem }}</p>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+        <h3>Login</h3>
+                
+                <p> Informe seu e-mail e senha</p>
 
-        <form action="{{ url_for('login') }}" method="POST">
+    
+        <form action="{{ url_for('login.html')}}" method="POST">
             <div class="quadradologin"></div>
             <input
                 type="email"
@@ -32,14 +28,21 @@
                 minlength="8"
                 required>
 
-            <button class="logar" type="submit"> 
+              <a href="/">  
+            <button class="voltar1" type="submit"> 
                 Logar na conta
             </button>
-        </form>
-        <a href="/">
+
+             <a href="/">
             <button class="voltar" type="button">
-                ← Voltar
+                    Cadastrar
             </button>
-        </a>
+
+        </form>
+       
+     
+        </form>
+
+
     </body>
 </html>

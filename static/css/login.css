@@ -1,0 +1,141 @@
+body {
+    
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #a0b1bd);
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    height: 100vh;
+    margin: 10px;
+}
+
+body {
+    background: url("../img/fundo\ cadastro.jpg") center center/cover no-repeat fixed;
+}
+
+
+h3 {
+    color: rgb(247, 244, 243);
+    font-size: 30px;
+    margin-bottom: 50px;    
+    text-align: center;
+}
+
+
+
+p {
+    color:  rgb(233, 157, 113);
+    font-weight: bold;
+    text-align: center;
+}
+
+
+
+form {
+    background-color:#686868;
+    width: 280px;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+
+
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #a0b1bd;
+    border-radius: 150px;
+    font-size: 15px;
+    box-sizing: border-box;
+
+    transition: all 0.3s ease;
+}
+
+
+input[type="email"]:focus,
+input[type="password"]:focus {
+    outline: none;
+    border-color: #a0b1bd;
+    box-shadow: 0 0 8px rgba(0, 120, 215, 0.4);
+}
+
+
+
+.enviarcadastro {
+    background-color: #a0b1bd;
+    color: rgb(33, 9, 248);
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+
+    transition: background-color 0.3s;
+    white-space: norap;
+}
+
+
+
+.enviarcadastro:hover {
+    background-color: #a0b1bd;
+    transform: translateY (-2px);
+}
+
+.login-box {
+    background: #777;
+    padding: 30px;
+    border-radius: 30px;
+    margin-bottom: 90px; 
+    
+}
+
+.cadastro-box {
+    background: #777;
+    padding: 30px;
+    border-radius: 20px;
+}
+
+
+.voltar {
+    margin-top: 15px;
+
+    background-color: #a33b43;
+    color: #0be0b2;
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 10px 104px;
+    font-size: 15px;
+
+    cursor: pointer;
+
+    transition: background-color 0.3s;
+}
+
+.voltar1 {
+    margin-top: 15px;
+
+    background-color: #000000;
+    color: #ffffff;
+
+    border: none;
+    border-radius: 8px;
+
+    padding: 10px 86px;
+    font-size: 15px;
+
+    cursor: pointer;
+
+    transition: background-color 0.3s;
+}
+.voltar:hover {
+    background-color: #a0b1bd;
+}
