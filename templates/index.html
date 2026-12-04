@@ -2,12 +2,66 @@
 <html lang="pt-BR">
     <head>
         <meta charset="UTF-8">
-        <title>ChatBot</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" href="../static/img/icon.avif">
+        <title>Talos</title>
         <link rel="stylesheet" href="../static/css/style.css">
     </head>
     <body>
+        <div class="notificacoes">
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% if mensagens %}
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="notificacao {{ categoria }}">
+                            <span class="notificacao-texto">{{ mensagem }}</span>
+
+                            <button
+                                type="button"
+                                class="fechar-notificacao"
+                                aria-label="Fechar notificação">
+                                &times;
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
         <main>
-        <form action="http://127.0.0.1:5000" method="GET">
+            <div class="botoes-conta">
+                {% if session.get('id_usu') %}
+                    <button class="minha-conta" id="botaoConta" type="button">Minha conta</button>
+                    <form action="{{ url_for('logout') }}" method="POST">
+                        <button class="botao-sair" type="submit">Sair da sessão</button>
+                    </form>
+
+                {% else %}
+                    <a href="{{ url_for('cadastro') }}">
+                        <button class="cadastro" type="button">Criar conta</button>
+                    </a>
+
+                    <a href="{{ url_for('login') }}">
+                        <button class="login" type="button">Entrar na conta</button>
+                    </a>
+                {% endif %}
+                    
+            </div>
+            <div class="chat-acoes">
+                <div class="historico-menu">
+                    <button
+                    class="abahistorico"
+                    id="botaoHistorico"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="listaConversas">
+                    Histórico
+                    </button>
+                </div>
+
+                    <form action="{{ url_for('conversa') }}" method="POST">
+                        <input type="hidden" name="acao" value="nova_conversa">
+                        <button class="botao-chat-novo" type="submit">＋ Chat novo</button>
+                    </form>
+            </div>
             <div class="chatcontainer">
                 <div class="message-row-apresentar">
                     <div class="message-bubble">
@@ -21,7 +75,6 @@
                     {% if proprietario == "usuario" %}
                     <div class="message-row user">
                         <div class="message-bubble">
-                            <h2>Usuario:</h2>
                             {{ msg }}
                         </div>
                     </div>
@@ -29,47 +82,78 @@
                     <div class="message-row-system">
                         <div class="message-bubble">
                             <h2>Talos:</h2>
-                            {{ msg }}
+                            <span class="texto-bot"{% if loop.last and animar %} data-animar="true"{% endif %}>{{ msg }}</span>
                         </div>
                     </div>
                     {% endif %}
                 {% endfor %}
             </div>
-        </form>
-        <form method="POST" action="{{ url_for('conversa') }}">
+        <form method="POST" action="{{ url_for('conversa') }}" novalidate>
             <input type="hidden" name="id_conversa" value="{{ conversa_ativa }}">
             <div class="chat">
                 <textarea name="chat" placeholder="Escreva sua mensagem aqui." rows="1" required></textarea>
                 <button class="botaoenviar" type="submit">
-                    <img src="{{ url_for('static', filename='img/enviar.png') }}" alt="Enviar">
+                    <img src="{{ url_for('static', filename='img/enviar.avif') }}" alt="Enviar">
                 </button>
             </div>
         </form>
-        <div>
-            <a href="cadastro"><button class="cadastro" type="button">Ainda nao tenho uma conta</button></a>
-            <a href="login"><button class="login" type="button">Entrar na conta</button></a>
-            <form action="{{ url_for('logout') }}" method="POST">
-                <button type="submit">Sair Da conta</button>
-            </form>
-            <div class="chat-acoes">
-            <div class="historico-menu">
-                <button
-                class="abahistorico"
-                id="botaoHistorico"
-                type="button"
-                aria-expanded="false"
-                aria-controls="listaConversas">
-                Histórico
-                </button>
-            </div>
-
-                <form action="{{ url_for('conversa') }}" method="POST">
-                    <input type="hidden" name="acao" value="nova_conversa">
-                    <button class="botao-chat-novo" type="submit">＋ Chat novo</button>
-                </form>
-            </div>
-        </div>
         </main>
+        <div class="contentcontainer" id="painelConteudos">
+            <button
+                class="botao-recolher-painel"
+                id="botaoPainel"
+                type="button"
+                aria-expanded="true"
+                aria-label="Recolher menu">
+                <
+            </button>
+
+            <nav class="menu-conteudos" aria-label="Material de apoio">
+                <h3>Conteúdos</h3>
+
+                <details class="grupo" open>
+                    <summary>Fundamentos</summary>
+                    <button class="menu-item ativo" type="button" data-alvo="conteudo-intro">O que é cibersegurança</button>
+                </details>
+
+                <details class="grupo">
+                    <summary>Ameaças</summary>
+                    <button class="menu-item" type="button" data-alvo="conteudo-phishing">Phishing</button>
+                    <button class="menu-item" type="button" data-alvo="conteudo-malware">Malware</button>
+                </details>
+
+                <details class="grupo">
+                    <summary>Defesa</summary>
+                    <button class="menu-item" type="button" data-alvo="conteudo-senhas">Senhas seguras</button>
+                    <button class="menu-item" type="button" data-alvo="conteudo-redes">Segurança de redes</button>
+                </details>
+            </nav>
+
+            <section class="content">
+                <article class="conteudo" id="conteudo-intro">
+                    <h2>O que é cibersegurança</h2>
+                    <p>conteudo</p>
+                </article>
+
+                <article class="conteudo" id="conteudo-phishing" hidden>
+                    <h2>Phishing</h2>
+                </article>
+
+                <article class="conteudo" id="conteudo-malware" hidden>
+                    <h2>Malware</h2>
+                </article>
+
+                <article class="conteudo" id="conteudo-senhas" hidden>
+                    <h2>Senhas seguras</h2>
+                </article>
+
+                <article class="conteudo" id="conteudo-redes" hidden>
+                    <h2>Segurança de redes</h2>
+                </article>
+            </section>
+        </div>
+
+
         <div class="fundo-modal" id="fundoModal" hidden>
             <section class="modal-historico" role="dialog" aria-modal="true"
                     aria-labelledby="tituloHistorico">
@@ -79,8 +163,9 @@
                 <h2 id="tituloHistorico">Seus chats</h2>
 
                 {% for id_conversa, descricao in conversas %}
-                    <form action="{{ url_for('conversa') }}" method="GET">
-                        <button type="submit" name="id_conversa" value="{{ id_conversa }}">
+                    <form action="{{ url_for('conversa') }}" method="POST" novalidate>
+                        <input type="hidden" name="id_conversa" value="{{ id_conversa }}">
+                        <button type="submit">
                             {{ descricao or 'Nova conversa' }}
                         </button>
                     </form>
@@ -89,13 +174,144 @@
                 {% endfor %}
             </section>
         </div>
+        <div class="fundo-modal" id="fundoConta" hidden>
+            <section class="modal-historico modal-conta" role="dialog" aria-modal="true"
+                    aria-labelledby="tituloConta">
+                <button id="fecharConta" class="fechar-modal"
+                        type="button" aria-label="Fechar">×</button>
+
+                <h2 id="tituloConta">Minha conta</h2>
+
+                <div class="info-conta">
+                    <span class="info-rotulo">Email</span>
+                    <span class="info-valor">{{ conta_email }}</span>
+                </div>
+
+                {% if conta_criacao %}
+                <div class="info-conta">
+                    <span class="info-rotulo">Membro desde:</span>
+                    <span class="info-valor">{{ conta_criacao.strftime('%d/%m/%Y') }}</span>
+                </div>
+                <button class="botao-modal" id="botaoAlterarSenha" type="button">Alterar senha</button>
+                {% endif %}
+            </section>
+        </div>
+        <div class="fundo-modal" id="fundoSenha" hidden>
+            <section class="modal-historico modal-conta" role="dialog" aria-modal="true"
+                    aria-labelledby="tituloSenha">
+
+                <button id="voltarConta" class="voltar-modal"
+                        type="button" aria-label="Voltar">←</button>
+
+                <button id="fecharSenha" class="fechar-modal"
+                        type="button" aria-label="Fechar">×</button>
+
+                <h2 id="tituloSenha">Alterar senha</h2>
+
+                <form action="{{ url_for('alterar_senha') }}" method="POST" id="formSenha">
+                    <input class="campo-senha" type="password" name="senha_atual"
+                        placeholder="Senha atual" autocomplete="current-password" required>
+
+                    <input class="campo-senha" type="password" name="senha_nova"
+                        placeholder="Nova senha (mín. 8 caracteres)" minlength="8"
+                        autocomplete="new-password" required>
+
+                    <input class="campo-senha" type="password" name="senha_confirmar"
+                        placeholder="Confirmar nova senha" minlength="8"
+                        autocomplete="new-password" required>
+
+                    <button type="submit">Salvar nova senha</button>
+                </form>
+            </section>
+        </div>
         <script>
             const campoChat = document.querySelector('textarea[name="chat"]');
+            const formularioChat = campoChat.form;
+            const botaoEnviar = formularioChat.querySelector('.botaoenviar');
+
+            let envioLiberado = false;
+            let animando = false;
+            function mostrarDigitando(textoUsuario) {
+                const container = document.querySelector(".chatcontainer");
+
+                const linhaUsuario = document.createElement("div");
+                linhaUsuario.className = "message-row user";
+
+                const bolhaUsuario = document.createElement("div");
+                bolhaUsuario.className = "message-bubble";
+
+                const titulo = document.createElement("h2");
+                titulo.textContent = "Usuario:";
+
+                bolhaUsuario.appendChild(titulo);
+                bolhaUsuario.appendChild(document.createTextNode(textoUsuario));
+                linhaUsuario.appendChild(bolhaUsuario);
+
+                const linhaBot = document.createElement("div");
+                linhaBot.className = "message-row-system";
+
+                const bolhaBot = document.createElement("div");
+                bolhaBot.className = "message-bubble";
+
+                const tituloBot = document.createElement("h2");
+                tituloBot.textContent = "Talos:";
+
+                const pontos = document.createElement("div");
+                pontos.className = "digitando";
+                pontos.innerHTML = "<span></span><span></span><span></span>";
+
+                bolhaBot.appendChild(tituloBot);
+                bolhaBot.appendChild(pontos);
+                linhaBot.appendChild(bolhaBot);
+
+                container.appendChild(linhaUsuario);
+                container.appendChild(linhaBot);
+
+                container.scrollTop = container.scrollHeight;
+
+                campoChat.readOnly = true;
+            }
             campoChat.addEventListener("keydown", function(event) {
                 if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault();
-                    this.form.requestSubmit();
+                    formularioChat.requestSubmit();
                 }
+            });
+
+            formularioChat.addEventListener("submit", function(event) {
+
+                if (envioLiberado) {
+                    return;
+                }
+
+                if (!campoChat.value.trim()) {
+                    event.preventDefault();
+                    return;
+                }
+
+
+                event.preventDefault();
+
+                if (animando) {
+                    return;
+                }
+
+                animando = true;
+
+                botaoEnviar.classList.add("animando");
+
+                setTimeout(function() {
+
+                    botaoEnviar.classList.remove("animando");
+
+                    mostrarDigitando(campoChat.value.trim());
+
+                    animando = false;
+                    envioLiberado = true;
+
+                    formularioChat.requestSubmit();
+
+                }, 400);
             });
         </script>
         <script>
@@ -113,6 +329,210 @@
                 if (event.target === fundoModal) {
                     fundoModal.hidden = true;
                 }
+            });
+        </script>
+        <script>
+            (function () {
+                const botaoConta = document.getElementById("botaoConta");
+                const fundoConta = document.getElementById("fundoConta");
+                const fecharConta = document.getElementById("fecharConta");
+
+                if (!botaoConta || !fundoConta) {
+                    console.warn("Minha conta: botão ou modal não encontrado no HTML.");
+                    return;
+                }
+
+                botaoConta.addEventListener("click", function () {
+                    fundoConta.hidden = false;
+                });
+
+                fecharConta.addEventListener("click", function () {
+                    fundoConta.hidden = true;
+                });
+
+                fundoConta.addEventListener("click", function (event) {
+                    if (event.target === fundoConta) {
+                        fundoConta.hidden = true;
+                    }
+                });
+
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape") {
+                        fundoConta.hidden = true;
+                    }
+                });
+            })();
+        </script>
+        <script>
+            document.querySelectorAll(".notificacao").forEach((notificacao) => {
+
+                function fecharNotificacao() {
+                    if (notificacao.classList.contains("saindo")) {
+                        return;
+                    }
+
+                    notificacao.classList.add("saindo");
+
+                    setTimeout(() => {
+                        notificacao.remove();
+                    }, 400);
+                }
+
+                const botaoFechar = notificacao.querySelector(".fechar-notificacao");
+                botaoFechar.addEventListener("click", fecharNotificacao);
+
+                notificacao.addEventListener("animationend", (event) => {
+                    if (event.animationName === "barraNotificacao") {
+                        fecharNotificacao();
+                    }
+                });
+
+            });
+        </script>
+        <script>
+            const container = document.querySelector(".chatcontainer");
+
+            function rolarParaFim() {
+                container.scrollTop = container.scrollHeight;
+            }
+
+            // Sempre abre a conversa mostrando a última mensagem
+            rolarParaFim();
+
+            const alvo = document.querySelector('.texto-bot[data-animar="true"]');
+
+            if (alvo) {
+                const textoCompleto = alvo.textContent;
+                alvo.textContent = "";
+
+                let posicao = 0;
+                const letrasPorTick = 2;
+                const intervalo = 30;
+
+                const timer = setInterval(() => {
+                    posicao += letrasPorTick;
+                    alvo.textContent = textoCompleto.slice(0, posicao);
+                    rolarParaFim();
+
+                    if (posicao >= textoCompleto.length) {
+                        clearInterval(timer);
+                        alvo.textContent = textoCompleto;
+                    }
+                }, intervalo);
+
+                alvo.addEventListener("click", () => {
+                    clearInterval(timer);
+                    alvo.textContent = textoCompleto;
+                    rolarParaFim();
+                });
+            }
+        </script>
+        <script>
+            (function () {
+                const botaoConta = document.getElementById("botaoConta");
+                const fundoConta = document.getElementById("fundoConta");
+                const fundoSenha = document.getElementById("fundoSenha");
+
+                if (!botaoConta || !fundoConta || !fundoSenha) {
+                    return;
+                }
+
+                const formSenha = document.getElementById("formSenha");
+
+                function abrirConta() {
+                    fundoSenha.hidden = true;
+                    fundoConta.hidden = false;
+                }
+
+                function abrirSenha() {
+                    fundoConta.hidden = true;
+                    fundoSenha.hidden = false;
+                }
+
+                function fecharTudo() {
+                    fundoConta.hidden = true;
+                    fundoSenha.hidden = true;
+                    formSenha.reset();
+                }
+
+                botaoConta.addEventListener("click", abrirConta);
+                document.getElementById("botaoAlterarSenha").addEventListener("click", abrirSenha);
+                document.getElementById("voltarConta").addEventListener("click", abrirConta);
+                document.getElementById("fecharConta").addEventListener("click", fecharTudo);
+                document.getElementById("fecharSenha").addEventListener("click", fecharTudo);
+
+                [fundoConta, fundoSenha].forEach((fundo) => {
+                    fundo.addEventListener("click", (event) => {
+                        if (event.target === fundo) {
+                            fecharTudo();
+                        }
+                    });
+                });
+
+                document.addEventListener("keydown", (event) => {
+                    if (event.key === "Escape") {
+                        fecharTudo();
+                    }
+                });
+
+                formSenha.addEventListener("submit", (event) => {
+                    const nova = formSenha.senha_nova.value;
+                    const confirmar = formSenha.senha_confirmar.value;
+
+                    if (nova !== confirmar) {
+                        event.preventDefault();
+                        alert("A confirmação não é igual à nova senha.");
+                    }
+                });
+            })();
+        </script>
+        <script>
+            (function () {
+                const botoes = document.querySelectorAll(".menu-item");
+                const artigos = document.querySelectorAll(".conteudo");
+                const painel = document.querySelector(".content");
+
+                botoes.forEach((botao) => {
+                    botao.addEventListener("click", () => {
+                        botoes.forEach((b) => b.classList.toggle("ativo", b === botao));
+                        artigos.forEach((a) => { a.hidden = a.id !== botao.dataset.alvo; });
+                        painel.scrollTop = 0;
+                    });
+                });
+            })();
+        </script>
+        <script>
+            (function () {
+                const botoes = document.querySelectorAll(".menu-item");
+                const artigos = document.querySelectorAll(".conteudo");
+                const painel = document.querySelector(".content");
+
+                botoes.forEach((botao) => {
+                    botao.addEventListener("click", () => {
+                        botoes.forEach((b) => b.classList.toggle("ativo", b === botao));
+                        artigos.forEach((a) => { a.hidden = a.id !== botao.dataset.alvo; });
+                        painel.scrollTop = 0;
+                    });
+                });
+            })();
+        </script>
+        <script>
+            const painel = document.getElementById("painelConteudos");
+            const botao = document.getElementById("botaoPainel");
+
+            botao.addEventListener("click", () => {
+
+                const recolhido = painel.classList.toggle("recolhido");
+
+                botao.textContent = recolhido ? "›" : "‹";
+
+                botao.setAttribute("aria-expanded", String(!recolhido));
+
+                botao.setAttribute(
+                    "aria-label",
+                    recolhido ? "Expandir menu" : "Recolher menu"
+                );
+
             });
         </script>
     </body>

@@ -2,16 +2,23 @@
 <html lang="pt-BR">
     <head>
         <meta charset="UTF-8">
-        <title>ChatBot</title>
+        <link rel="icon" href="../static/img/icon.avif">
+        <title>Talos</title>
         <link rel="stylesheet" href="../static/css/cadastro.css">
     </head>
     <body>
+<<<<<<< HEAD
         <h3>Cadastro</h3>
         
+=======
+        {% with mensagens = get_flashed_messages() %}
+            {% if mensagens %}
+                {% for mensagem in mensagens %}
+>>>>>>> b915af105b7b81671e23055b044a39f099827996
                     <p> Informe seu e-mail e senha para acesso </p>
            
 
-        <form action="{{ url_for('cadastro') }}" method="POST">
+        <form action="{{ url_for('cadastro') }}" method="POST" novalidate>
             <input
                 type="email"
                 id="email"
@@ -28,11 +35,16 @@
                 required>
 
 
+<<<<<<< HEAD
             
 
             <button class="enviarcadastro" type="submit">
     Cadastrar
 
+=======
+            <button class="enviarcadastro" type="submit"></button>
+            Cadastro
+>>>>>>> b915af105b7b81671e23055b044a39f099827996
         </form>
         <a href="/">
             <button class="voltar" type="button">
@@ -43,7 +55,4 @@
             <button class="jateracc" type="button">Ja tenho conta</button>
         </a>
     </body>
-
-  
-
 </html>
