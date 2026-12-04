@@ -2,33 +2,31 @@
 <html lang="pt-BR">
     <head>
         <meta charset="UTF-8">
-<<<<<<< HEAD
-        <title>ChatBot</title>
+        <link rel="icon" href="../static/img/icon.avif">
+        <title>Talos</title>
         <link rel="stylesheet" href="../static/css/login.css">
     </head>
     <body>
-        <h3>Login</h3>
-                
-                <p> Informe seu e-mail e senha</p>
+        <div class="notificacoes">
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% if mensagens %}
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="notificacao {{ categoria }}">
+                            <span class="notificacao-texto">{{ mensagem }}</span>
 
-    
-        <form action="{{ url_for('login.html')}}" method="POST">
-=======
-        <link rel="icon" href="../static/img/icon.avif">
-        <title>Talos</title>
-        <link rel="stylesheet" href="../static/css/style.css">
-    </head>
-    <body>
-        {% with mensagens = get_flashed_messages(with_categories=true) %}
-            {% if mensagens %}
-                {% for categoria, mensagem in mensagens %}
-                    <p class="{{ categoria }}">{{ mensagem }}</p>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+                            <button
+                                type="button"
+                                class="fechar-notificacao"
+                                aria-label="Fechar notificação">
+                                &times;
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
 
         <form action="{{ url_for('login') }}" method="POST" novalidate>
->>>>>>> b915af105b7b81671e23055b044a39f099827996
             <div class="quadradologin"></div>
             <input
                 type="email"
@@ -48,26 +46,40 @@
               <a href="/">  
             <button class="voltar1" type="submit"> 
                 Logar na conta
-<<<<<<< HEAD
-=======
-            </button>
-        </form>
-        <a href="/">
-            <button class="voltar" type="button">
-                ← Voltar
->>>>>>> b915af105b7b81671e23055b044a39f099827996
             </button>
 
              <a href="/">
             <button class="voltar" type="button">
-                    Cadastrar
+                Não tenho conta
             </button>
 
         </form>
-       
-     
         </form>
+        <script>
+            document.querySelectorAll(".notificacao").forEach((notificacao) => {
 
+                function fecharNotificacao() {
+                    if (notificacao.classList.contains("saindo")) {
+                        return;
+                    }
 
+                    notificacao.classList.add("saindo");
+
+                    setTimeout(() => {
+                        notificacao.remove();
+                    }, 400);
+                }
+
+                const botaoFechar = notificacao.querySelector(".fechar-notificacao");
+                botaoFechar.addEventListener("click", fecharNotificacao);
+
+                notificacao.addEventListener("animationend", (event) => {
+                    if (event.animationName === "barraNotificacao") {
+                        fecharNotificacao();
+                    }
+                });
+
+            });
+        </script>
     </body>
 </html>

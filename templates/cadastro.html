@@ -7,16 +7,24 @@
         <link rel="stylesheet" href="../static/css/cadastro.css">
     </head>
     <body>
-<<<<<<< HEAD
-        <h3>Cadastro</h3>
-        
-=======
-        {% with mensagens = get_flashed_messages() %}
-            {% if mensagens %}
-                {% for mensagem in mensagens %}
->>>>>>> b915af105b7b81671e23055b044a39f099827996
-                    <p> Informe seu e-mail e senha para acesso </p>
-           
+        <div class="notificacoes">
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% if mensagens %}
+                    {% for categoria, mensagem in mensagens %}
+                        <div class="notificacao {{ categoria }}">
+                            <span class="notificacao-texto">{{ mensagem }}</span>
+
+                            <button
+                                type="button"
+                                class="fechar-notificacao"
+                                aria-label="Fechar notificação">
+                                &times;
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
 
         <form action="{{ url_for('cadastro') }}" method="POST" novalidate>
             <input
@@ -35,24 +43,48 @@
                 required>
 
 
-<<<<<<< HEAD
             
 
-            <button class="enviarcadastro" type="submit">
-    Cadastrar
+            <button class="enviarcadastro" type="submit">Cadastrar</button>
+            <a href="login">
+            <button class="jateracc" type="button">Ja tenho conta</button>
+            </a>
 
-=======
-            <button class="enviarcadastro" type="submit"></button>
-            Cadastro
->>>>>>> b915af105b7b81671e23055b044a39f099827996
+
         </form>
         <a href="/">
             <button class="voltar" type="button">
                 ← Voltar
             </button>
         </a>
-        <a href="login">
-            <button class="jateracc" type="button">Ja tenho conta</button>
-        </a>
+
+
+
+        <script>
+            document.querySelectorAll(".notificacao").forEach((notificacao) => {
+
+                function fecharNotificacao() {
+                    if (notificacao.classList.contains("saindo")) {
+                        return;
+                    }
+
+                    notificacao.classList.add("saindo");
+
+                    setTimeout(() => {
+                        notificacao.remove();
+                    }, 400);
+                }
+
+                const botaoFechar = notificacao.querySelector(".fechar-notificacao");
+                botaoFechar.addEventListener("click", fecharNotificacao);
+
+                notificacao.addEventListener("animationend", (event) => {
+                    if (event.animationName === "barraNotificacao") {
+                        fecharNotificacao();
+                    }
+                });
+
+            });
+        </script>
     </body>
 </html>

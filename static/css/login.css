@@ -139,3 +139,126 @@ input[type="password"]:focus {
 .voltar:hover {
     background-color: #a0b1bd;
 }
+
+.notificacoes {
+    position: fixed;
+
+    top: 20px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: min(450px, calc(100% - 30px));
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    z-index: 9999;
+
+    pointer-events: none;
+}
+
+.notificacao {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 16px 20px;
+    border-radius: 12px;
+
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    pointer-events: auto;
+
+    animation: aparecerNotificacao 0.4s ease forwards;
+}
+
+.notificacao::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    height: 4px;
+    width: 100%;
+
+    background-color: rgba(255, 255, 255, 0.7);
+
+    transform-origin: left;
+    animation: barraNotificacao 5s linear forwards;
+}
+
+@keyframes barraNotificacao {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+.notificacao:hover::after {
+    animation-play-state: paused;
+}
+
+.notificacao.success {
+    background-color: #198754;
+    border-left: 5px solid #42e695;
+}
+
+.notificacao.error {
+    background-color: #dc3545;
+    border-left: 5px solid #ff7b85;
+}
+
+.notificacao.info {
+    background-color: #0d6efd;
+    border-left: 5px solid #75b5ff;
+}
+
+.fechar-notificacao {
+    background: transparent;
+    border: none;
+
+    color: white;
+
+    font-size: 25px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    opacity: 0.8;
+
+    flex-shrink: 0;
+}
+
+.fechar-notificacao:hover {
+    opacity: 1;
+}
+
+@keyframes aparecerNotificacao {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.notificacao.saindo {
+    animation: desaparecerNotificacao 0.4s ease forwards;
+}
+
+@keyframes desaparecerNotificacao {
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}

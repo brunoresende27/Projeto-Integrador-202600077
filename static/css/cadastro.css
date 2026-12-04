@@ -1,15 +1,22 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
+html, body {
+    width: 100%;
+    min-height: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
 
 body {
-    
     font-family: Arial, Helvetica, sans-serif;
     background: linear-gradient(135deg, #a0b1bd);
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: 
-    height: 100vh;
-    margin: 10px;
 }
 
 body {
@@ -35,15 +42,23 @@ p {
 
 
 form {
-    background-color:#686868;
-    width: 280px;
-    padding: 30px;
+    background-color: #686868;
+
+    width: clamp(280px, 35vw, 450px);
+    min-height: 250px;
+
+    padding: 35px 40px;
+
     border-radius: 20px;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
 
+    margin: 15vh auto 0;
+
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
 }
 
 
@@ -51,10 +66,15 @@ form {
 input[type="email"],
 input[type="password"] {
     width: 100%;
+    max-width: 280px;
+    min-height: 40px;
+
     padding: 12px;
+
     border: 1px solid #a0b1bd;
-    border-radius: 150px;
-    font-size: 15px;
+    border-radius: 10px;
+
+    font-size: 14px;
     box-sizing: border-box;
 
     transition: all 0.3s ease;
@@ -71,45 +91,211 @@ input[type="password"]:focus {
 
 
 .enviarcadastro {
+    position: static;
+
+    width: 100%;
+    max-width: 150px;
+    min-height: 40px;
+
+    margin: 5px auto 0;
+
     background-color: #a0b1bd;
     color: rgb(33, 9, 248);
+
     border: none;
     border-radius: 8px;
+
     padding: 10px;
-    font-size: 16px;
+
+    font-size: 14px;
     font-weight: bold;
+
     cursor: pointer;
 
-    transition: background-color 0.3s;
-    white-space: norap;
+    transition: background-color 0.3s, transform 0.3s;
+    white-space: nowrap;
 }
-
-
 
 .enviarcadastro:hover {
     background-color: #a0b1bd;
-    transform: translateY (-2px);
+    transform: translateY(-2px);
 }
 
 
 
 .voltar {
-    margin-top: 15px;
+    display: block;
+
+    width: 100px;
+    min-height: 40px;
+
+    margin: 20px auto 0;
 
     background-color: #f15f6b;
-    color: #0be0b2;
+    color: #00ffc8;
 
     border: none;
     border-radius: 8px;
 
     padding: 10px 20px;
+
     font-size: 15px;
-
     cursor: pointer;
-
-    transition: background-color 0.3s;
 }
 
 .voltar:hover {
+    background-color: #ff0015;
+}
+
+.jateracc {
+    position: static;
+
+    width: 100%;
+    max-width: 180px;
+    min-height: 38px;
+
+    margin: 0 auto;
+
     background-color: #a0b1bd;
+    color: rgb(33, 9, 248);
+
+    border: 1px solid #a0b1bd;
+    border-radius: 8px;
+
+    padding: 9px 15px;
+
+    font-size: 13px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+.jateracc:hover {
+    background-color: #a0b1bd;
+    color: #2109f8;
+}
+
+.notificacoes {
+    position: fixed;
+
+    top: 20px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    width: min(450px, calc(100% - 30px));
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    z-index: 9999;
+
+    pointer-events: none;
+}
+
+.notificacao {
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 16px 20px;
+    border-radius: 12px;
+
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    pointer-events: auto;
+
+    animation: aparecerNotificacao 0.4s ease forwards;
+}
+
+.notificacao::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    height: 4px;
+    width: 100%;
+
+    background-color: rgba(255, 255, 255, 0.7);
+
+    transform-origin: left;
+    animation: barraNotificacao 5s linear forwards;
+}
+
+@keyframes barraNotificacao {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+.notificacao:hover::after {
+    animation-play-state: paused;
+}
+
+.notificacao.success {
+    background-color: #198754;
+    border-left: 5px solid #42e695;
+}
+
+.notificacao.error {
+    background-color: #dc3545;
+    border-left: 5px solid #ff7b85;
+}
+
+.notificacao.info {
+    background-color: #0d6efd;
+    border-left: 5px solid #75b5ff;
+}
+
+.fechar-notificacao {
+    background: transparent;
+    border: none;
+
+    color: white;
+
+    font-size: 25px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    opacity: 0.8;
+
+    flex-shrink: 0;
+}
+
+.fechar-notificacao:hover {
+    opacity: 1;
+}
+
+@keyframes aparecerNotificacao {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.notificacao.saindo {
+    animation: desaparecerNotificacao 0.4s ease forwards;
+}
+
+@keyframes desaparecerNotificacao {
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
 }

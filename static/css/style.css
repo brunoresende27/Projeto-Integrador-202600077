@@ -922,7 +922,7 @@ main > div:last-child > a {
     background-color: #858585;
 }
 
-/* Notificaçoes flash */
+/* notificacao flash */
 
 .notificacoes {
     position: fixed;
@@ -985,7 +985,6 @@ main > div:last-child > a {
     to   { transform: scaleX(0); }
 }
 
-/* Pausa a barra quando o mouse está sobre o balão */
 .notificacao:hover::after {
     animation-play-state: paused;
 }

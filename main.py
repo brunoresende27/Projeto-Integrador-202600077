@@ -257,7 +257,7 @@ def cadastro():
             app.logger.exception("Falha ao cadastrar usuário no banco")
             if conn is not None:
                 conn.rollback()
-            flash("Não foi possível concluir o cadastro. Verifique os dados e tente novamente.")
+            flash("Não foi possível concluir o cadastro. Verifique os dados e tente novamente.", "error")
         
         finally:
             if cursor is not None:
@@ -298,12 +298,12 @@ def login():
 
             return redirect(url_for("conversa"))
         else:
-            flash("Email ou senha incorretos")
+            flash("Email ou senha incorretos", "error")
     except Exception as erro:
         app.logger.exception("Falha ao autenticar usuário")
         if conn is not None:
             conn.rollback()
-            flash("Erro ao fazer login")
+            flash("Erro ao fazer login", "error")
 
     finally:
         if cursor is not None:
@@ -317,7 +317,7 @@ def login():
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
-    flash("Você saiu da sua conta.")
+    flash("Você saiu da sua conta.", "info")
     return redirect(url_for("login"))
 
 @app.route("/alterar_senha", methods=["POST"])
